@@ -1,0 +1,66 @@
+name: Build Standalone Executables
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pystray pillow pyinstaller
+
+      - name: Build Executable
+        run: |
+          pyinstaller --onefile --noconsole --add-data "verses.json;." bible_reminder.py
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BibleReminder-Windows
+          path: dist/bible_reminder.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pystray pillow pyinstaller
+
+      - name: Build Executable
+        run: |
+          pyinstaller --onefile --noconsole --add-data "verses.json:." bible_reminder.py
+
+      - name: Zip Executable
+        run: |
+          cd dist
+          zip -r BibleReminder-macOS.zip bible_reminder
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BibleReminder-macOS
+          path: dist/BibleReminder-macOS.zip
